@@ -158,7 +158,7 @@
       txt.value = ''; send.disabled = true;
       send.textContent = mode === 'god' ? 'Консилиум думает...' : '...';
       try {
-        var r = await fetch('/api/chat', {
+        var r = await fetch('/.netlify/functions/chat , {
           method: 'POST',
 headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ mode: mode, prompt: p, imageBase64: b64 })
