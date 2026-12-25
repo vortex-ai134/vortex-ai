@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vortex AI — Нейросеть без VPN</title>
+  <style>
+    :root { --bg:#0a0a0c; --card:#131318; --acc:#39ff14; --txt:#f4f4f6; --mut:#8e8e98; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--txt); padding:14px; display:flex; justify-content:center; }
+    .box { width:100%; max-width:680px; }
+    .top { display:flex; justify-content:space-between; align-items:center; background:var(--card); border:1px solid #222; padding:12px 16px; border-radius:14px; margin-bottom:12px; gap:8px; flex-wrap:wrap; }
+    .logo { font-size:19px; font-weight:800; } .logo span { color:var(--acc); }
+    .badge { border:1px solid var(--acc); color:var(--acc); padding:5px 11px; border-radius:99px; font-weight:700; font-size:13px; }
+    .btn { background:#1f1f27; color:#fff; text-decoration:none; padding:6px 12px; border-radius:99px; font-size:13px; font-weight:600; border:1px solid #333; cursor:pointer; }
+    .btn.acc { background:var(--acc); color:#050505; border-color:var(--acc); font-weight:800; }
+    .modes { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
+    @media (min-width:500px) { .modes { grid-template-columns:repeat(4,1fr); } }
+    .m-btn { background:var(--card); color:var(--mut); border:1px solid #222; padding:10px 6px; border-radius:10px; cursor:pointer; font-weight:600; font-size:12px; }
+    .m-btn.active { color:var(--acc); border-color:var(--acc); background:rgba(57,255,20,0.1); }
+    .chat { background:var(--card); border:1px solid #222; border-radius:14px; padding:14px; min-height:260px; max-height:380px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+    .msg { padding:10px 14px; border-radius:12px; max-width:85%; font-size:14px; line-height:1.45; white-space:pre-wrap; word-wrap:break-word; }
+    .user { background:var(--acc); color:#050505; align-self:flex-end; font-weight:600; }
+    .bot { background:#1b1b22; border:1px solid #2a2a35; align-self:flex-start; }
+    .msg img { max-width:100%; border-radius:8px; margin-top:8px; display:block; }
+    .inp { background:var(--card); border:1px solid #222; padding:10px; border-radius:14px; }
+    textarea { width:100%; background:transparent; border:none; color:var(--txt); font-size:14px; resize:none; outline:none; min-height:46px; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; }
+    .promo { display:flex; gap:8px; margin:12px 0 16px; }
+    .promo input { flex:1; background:var(--card); border:1px solid #222; color:var(--txt); padding:9px 12px; border-radius:10px; outline:none; }
+    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+    .plan { background:var(--card); border:1px solid #222; border-radius:12px; padding:12px; }
+    .plan.hit { border-color:var(--acc); }
+    .price { font-size:20px; font-weight:900; color:var(--acc); margin:4px 0; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+      <div class="logo">⚡ Vortex <span>AI</span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="badge" id="en">⚡ 6 энергии</div>
+        <a href="#" target="_blank" class="btn tg-link">Telegram</a>
+      </div>
+    </div>
+
+    <div class="modes">
+      <button class="m-btn active" data-m="chat">⚡ Gemini 3.0 (1⚡)</button>
+      <button class="m-btn" data-m="god">👑 GPT-5.2 + Claude (6⚡)</button>
+      <button class="m-btn" data-m="image">🎨 Картинка (5⚡)</button>
+      <button class="m-btn" data-m="translate">🌍 Перевод (1⚡)</button>
+    </div>
+
+    <div class="chat" id="chat">
+      <div class="msg bot">Привет! Я Vortex AI ⚡ В обычном чате работает Google Gemini 3.0 Pro, а в режиме «👑 GPT-5.2 + Claude» твой вопрос решают сразу ДВА флагмана, проверяя друг друга!</div>
+    </div>
+
+<div class="inp">
+      <textarea id="txt" placeholder="Напиши запрос..."></textarea>
+      <div class="row">
+        <label class="btn">📎 Фото (2⚡) <input type="file" id="imgIn" accept="image/*" hidden /></label>
+        <span id="fn" style="font-size:12px;color:var(--acc)"></span>
+        <button class="btn acc" id="send">Отправить (-1⚡)</button>
+      </div>
+    </div>
+
+    <div class="promo">
+      <input id="pIn" placeholder="Промокод или код пакета..." />
+      <button class="btn" id="pBtn">ОК</button>
+    </div>
+
+    <div class="plans">
+      <div class="plan">
+        <b>14 дней • 60 ⚡</b>
+        <div class="price">199 ₽</div>
+        <a href="#" target="_blank" class="btn tg-link" style="display:block;text-align:center;margin-top:6px">Купить</a>
+      </div>
+      <div class="plan hit">
+        <b>🔥 30 дней • 150 ⚡</b>
+        <div class="price">249 ₽</div>
+        <a href="#" target="_blank" class="btn acc tg-link" style="display:block;text-align:center;margin-top:6px">Хит за 249 ₽</a>
+      </div>
+      <div class="plan">
+        <b>👑 1 год • 1 200 ⚡</b>
+        <div class="price">1 490 ₽</div>
+        <a href="#" target="_blank" class="btn tg-link" style="display:block;text-align:center;margin-top:6px">На год</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var tgUrl = 'https://' + 't.me/vortexai_official_AI';
+    document.querySelectorAll('.tg-link').forEach(function(a) { a.href = tgUrl; });
+
+    var en = parseInt(localStorage.getItem('v_en') || '6');
+    var mode = 'chat';
+    var b64 = null;
+    var enEl = document.getElementById('en');
+    var chat = document.getElementById('chat');
+    var txt = document.getElementById('txt');
+    var send = document.getElementById('send');
+
+    function cost() {
+      if (mode === 'image') return 5;
+      if (mode === 'god') return 6;
+      return b64 ? 2 : 1;
+    }
+    function upd() {
+      localStorage.setItem('v_en', en);
+      enEl.textContent = '⚡ ' + en + ' энергии';
+      send.textContent = 'Отправить (-' + cost() + '⚡)';
+    }
+    upd();
+
+    document.querySelectorAll('.m-btn').forEach(function(b) {
+      b.onclick = function() {
+        document.querySelectorAll('.m-btn').forEach(function(x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        mode = b.dataset.m;
+        upd();
+      };
+    });
+
+    document.getElementById('imgIn').onchange = function(e) {
+      var f = e.target.files[0];
+      if (!f) return;
+      document.getElementById('fn').textContent = f.name;
+      var r = new FileReader();
+      r.onload = function() { b64 = r.result; upd(); };
+      r.readAsDataURL(f);
+    };
+
+    function add(t, c, u) {
+      var d = document.createElement('div');
+      d.className = 'msg ' + c;
+      d.textContent = t;
+      if (u) { var i = document.createElement('img'); i.src = u; d.appendChild(i); }
+      chat.appendChild(d);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    document.getElementById('pBtn').onclick = function() {
+      var c = document.getElementById('pIn').value.trim().toUpperCase();
+      var packs = { VORTEX2027: 5, PACK60: 60, PACK150: 150, PACK1200: 1200 };
+      if (packs[c] && !localStorage.getItem('u_' + c)) {
+        localStorage.setItem('u_' + c, '1');
+        en += packs[c]; upd();
+        alert('Начислено +' + packs[c] + ' ⚡!');
+      } else alert('Неверный или использованный код');
+    };
+
+    send.onclick = async function() {
+      var p = txt.value.trim();
+      var c = cost();
+      if (!p && !b64) return;
+      if (en < c) { add('Не хватает энергии (' + c + '⚡). Пополни ниже!', 'bot'); return; }
+      add(p || '[Фото]', 'user');
+      txt.value = ''; send.disabled = true;
+      send.textContent = mode === 'god' ? 'Консилиум думает...' : '...';
+      try {
+        var r = await fetch('/api/chat', {
+          method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: mode, prompt: p, imageBase64: b64 })
+        });
+        var d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+        en -= c; upd();
+        d.imageUrl ? add('Готово:', 'bot', d.imageUrl) : add(d.reply, 'bot');
+      } catch (e) { add('Ошибка: ' + e.message, 'bot'); }
+      b64 = null; document.getElementById('fn').textContent = ''; send.disabled = false; upd();
+    };
+  </script>
+</body>
+</html>
